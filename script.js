@@ -230,8 +230,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
     },
     {
       id: "nosotros",
-      kw: ["nosotros", "quienes son", "quien es", "empresa", "agencia", "fundadores", "equipo", "historia", "mathias", "raquel", "sobre ustedes", "acerca"],
-      a: "Somos <strong>VISUAL Group</strong>, una agencia creativa y digital en Lima 🇵🇪, fundada por <strong>Mathías Guevara</strong> y <strong>Raquel Joswe</strong>. Combinamos estrategia, contenido y desarrollo para que las marcas crezcan de verdad.<br><br>Conócenos más en <a href=\"/nosotros\">Nosotros</a>.",
+      kw: ["nosotros", "quienes son", "quien es", "empresa", "agencia", "equipo", "historia", "diseñadores", "desarrolladores", "sobre ustedes", "acerca"],
+      a: "Somos <strong>VISUAL Group</strong>, una agencia creativa y digital en Lima 🇵🇪, con un equipo multidisciplinario de diseñadores, realizadores audiovisuales, desarrolladores web y agentes de IA. Combinamos estrategia, contenido y desarrollo para que las marcas crezcan de verdad.<br><br>Conócenos más en <a href=\"/nosotros\">Nosotros</a>.",
       c: [{ t: "Ver servicios", q: "servicios" }, { t: "Ver proyectos", q: "portafolio" }]
     },
     {
@@ -267,7 +267,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
     {
       id: "porque",
       kw: ["por que", "porque elegir", "ventaja", "diferencia", "mejor", "garantia", "confianza", "resultados"],
-      a: "💡 Porque no solo publicamos: <strong>pensamos en resultados</strong>. Unimos estrategia, contenido que detiene el scroll y desarrollo web, con atención cercana de los propios fundadores. Tu marca crece con intención, no por inercia. ✨",
+      a: "💡 Porque no solo publicamos: <strong>pensamos en resultados</strong>. Unimos estrategia, contenido que detiene el scroll y desarrollo web, con atención cercana de nuestro equipo. Tu marca crece con intención, no por inercia. ✨",
       c: [{ t: "Ver proyectos", q: "portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
     },
     {

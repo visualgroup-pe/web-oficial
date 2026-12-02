@@ -2596,3 +2596,126 @@ a.webframe-url:hover { color: var(--teal); background: rgba(40,136,162,.14); }
   /* El copyright del footer puede ajustarse en varias líneas si hace falta */
   .footer-copy { white-space: normal; line-height: 1.5; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   ══  LÍNEA GRÁFICA CLARA · crema + navy + azul (re-tema global) ══
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:        #F5F0E8;
+  --bg-mid:    #ECE4D6;
+  --bg-card:   #FFFFFF;
+  --ink:       #16233F;
+  --blue:      #2B59D3;
+  --gold:      #2B59D3;
+  --gold-dim:  rgba(43,89,211,.12);
+  --teal:      #16233F;
+  --teal-dim:  rgba(22,35,63,.07);
+  --text:      #16233F;
+  --muted:     #58667E;
+  --border:    rgba(22,35,63,.12);
+  --border-hi: rgba(22,35,63,.22);
+}
+body{ background:var(--bg); color:var(--text); }
+
+/* Acentos y títulos */
+.accent-gold{ color:var(--blue); background:none; -webkit-text-fill-color:currentColor; animation:none; }
+.accent-teal{ color:var(--blue); }
+.section-label{ color:var(--blue); }
+.section-title, h1, h2, h3, h4, h5{ color:var(--ink); }
+
+/* Botones: primario navy, texto blanco (CTA claro) */
+.btn-primary{ background:var(--ink); color:#fff; }
+.btn-primary:hover{ background:#22346b; box-shadow:0 14px 30px rgba(22,35,63,.28); }
+.btn-ghost{ color:var(--ink); border-color:var(--border-hi); }
+.btn-ghost:hover{ border-color:var(--ink); background:rgba(22,35,63,.05); }
+
+/* Navbar claro */
+.navbar.scrolled{ background:rgba(245,240,232,.9); border-bottom-color:var(--border); }
+.nav-link{ color:rgba(22,35,63,.72); }
+.nav-link:hover, .nav-link.active{ color:var(--ink); }
+.nav-toggle span{ background:var(--ink); }
+.mobile-menu{ background:var(--bg); }
+.nav-logo-word span{ color:var(--blue); }
+
+/* Chips / tags */
+.chip{ color:var(--ink); border-color:var(--border-hi); background:transparent; }
+
+/* Marquee (banda de texto) */
+.marquee{ background:var(--ink); }
+
+/* Hero animado (home): ambiente claro, piezas flotantes blancas */
+.ha-orb--gold{ background:radial-gradient(circle, rgba(43,89,211,.30), transparent 70%); }
+.ha-orb--teal{ background:radial-gradient(circle, rgba(22,35,63,.22), transparent 70%); }
+.ha-ring{ border-color:rgba(22,35,63,.14); }
+.ha-float{ background:#fff; border-color:var(--border); box-shadow:0 14px 30px rgba(22,35,63,.14); }
+
+/* Tarjetas de servicios / casos / pricing: superficie blanca */
+.svc-card, .webcard, .pkg-card, .svcx, .wl-feature, .case, .reason, .statband,
+.founder, .logo-chip{ background:#fff; }
+.svcx-ic{ background:var(--gold-dim); color:var(--blue); }
+.case-result{ background:var(--gold-dim); border-left-color:var(--blue); }
+.case-result strong{ color:var(--blue); }
+.case-tag{ color:var(--blue); }
+
+/* Pricing destacado y badge en azul */
+.pkg-featured{ border-color:var(--blue); box-shadow:0 20px 52px var(--gold-dim); }
+.pkg-badge{ background:var(--blue); color:#fff; }
+.pkg-featured .pkg-tier{ color:var(--blue); }
+.pkg-price strong{ color:var(--ink); }
+
+/* Pestañas de precios */
+.pricing-tabs{ background:#fff; border-color:var(--border); }
+
+/* Navegador (mockups de webs): barra clara */
+.webframe{ background:#eef1f6; }
+.webframe-bar{ border-bottom:1px solid var(--border); }
+.webframe-bar i{ background:rgba(22,35,63,.18); }
+.webframe-url{ color:var(--muted); background:rgba(22,35,63,.05); }
+
+/* Página interior (page-hero) y funnel sobre crema */
+.page-hero{ background:
+  radial-gradient(120% 90% at 85% 0%, rgba(43,89,211,.10), transparent 55%),
+  var(--bg); }
+.funnel{ background:
+  radial-gradient(120% 140% at 100% 0%, rgba(43,89,211,.12), transparent 55%),
+  radial-gradient(120% 140% at 0% 100%, rgba(22,35,63,.06), transparent 55%),
+  var(--bg-mid); }
+
+/* Landing /web */
+.wl-hero{ background:
+  radial-gradient(120% 90% at 80% 0%, rgba(43,89,211,.12), transparent 55%),
+  var(--bg); }
+.wl-kicker, .wl-kicker::before{ color:var(--blue); }
+.wl-kicker::before{ background:var(--blue); }
+.wl-trust{ background:var(--bg-mid); border-color:var(--border); }
+.wl-feature:hover{ border-color:var(--blue); box-shadow:0 24px 54px var(--gold-dim); }
+.wl-feat-visual{ background:
+  radial-gradient(130% 120% at 20% 10%, rgba(43,89,211,.9), transparent 60%),
+  linear-gradient(160deg, #1c2d52, #16233F); border-color:rgba(255,255,255,.12); }
+.wl-feature:nth-child(even) .wl-feat-visual{ background:
+  radial-gradient(130% 120% at 80% 10%, rgba(43,89,211,.9), transparent 60%),
+  linear-gradient(160deg, #1c2d52, #16233F); }
+.wl-feat-tag{ color:#fff; background:rgba(22,35,63,.5); }
+.wl-feat-cta{ color:var(--blue); }
+.wl-feat-cta:hover{ color:var(--ink); }
+.wl-hero-badge-live{ background:#fff; border-color:var(--border); color:var(--ink); }
+.wl-sticky{ background:rgba(22,35,63,.95); border-top-color:rgba(255,255,255,.12); }
+.wl-sticky p{ color:#fff; }
+.wl-sticky p strong{ color:#9fb8ff; }
+
+/* Footer oscuro (banda navy, como la referencia) */
+.footer{ background:#121f3d; }
+.footer-copy{ color:#9fb0c9; }
+.footer-links a{ color:#cdd6e6; }
+.footer-links a:hover{ color:#fff; }
+.footer-word{ color:#fff; }
+.footer-word span{ color:#8fb0ff; }
+
+/* Preloader claro */
+.preloader{ background:var(--bg); }
+
+/* Ajustes finos del re-tema claro */
+.svc-card{ background:var(--ink); border-color:transparent; }
+.svc-body h3{ color:#fff; }
+.svc-tag{ color:#9fb8ff; }
+.soc:hover{ color:var(--ink); border-color:var(--blue); background:var(--gold-dim); }

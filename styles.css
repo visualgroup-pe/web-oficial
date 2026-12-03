@@ -2719,3 +2719,39 @@ body{ background:var(--bg); color:var(--text); }
 .svc-body h3{ color:#fff; }
 .svc-tag{ color:#9fb8ff; }
 .soc:hover{ color:var(--ink); border-color:var(--blue); background:var(--gold-dim); }
+
+/* ═══════════════════════════════════════════════════════════════
+   ══  AJUSTES v2 · letras metálicas + círculos nítidos + sin sombra ══
+   ═══════════════════════════════════════════════════════════════ */
+/* Acentos metálicos (degradado azul con brillo), como la referencia */
+.accent-gold, .accent-teal{
+  background: linear-gradient(180deg, #7aa0ee 0%, #2f5fd6 46%, #163690 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: #2b59d3;
+  animation: none;
+}
+/* Titulares navy con sheen metálico */
+.hero-title, .section-title, .page-hero h1, .wl-hero h1, .funnel h2{
+  background: linear-gradient(180deg, #33496f 0%, #16233F 72%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Marquee: sin banda oscura (crema, se integra al fondo) */
+.marquee{ background: transparent; border-color: var(--border); }
+.marquee-track span{ color: var(--ink); opacity: .55; }
+.marquee-track .marquee-dot{ color: var(--blue); opacity: .9; }
+
+/* Hero home: quitar sombra oscura y usar un círculo con degradado nítido */
+.hero-anim .ha-orb{ filter: none; opacity: 1; }
+.ha-orb--gold{
+  width: 500px; height: 500px; right: -150px; top: 92px;
+  background: radial-gradient(circle at 36% 60%, #5b86ea 0%, #2b59d3 42%, #16233F 100%);
+  box-shadow: 0 30px 80px rgba(22,35,63,.18);
+}
+.ha-orb--teal{ display: none; }
+.ha-ring{ border-color: rgba(22,35,63,.10); }
+
+/* Quitar el overlay oscuro heredado y suavizar la sombra del teléfono */
+.hero-overlay{ display: none; }
+.phone{ box-shadow: 0 40px 80px rgba(22,35,63,.22), inset 0 0 0 4px #060F1C; }

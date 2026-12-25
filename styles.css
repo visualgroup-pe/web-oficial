@@ -2797,6 +2797,8 @@ html:not(.js) .embudo-panel{ grid-area:auto; }
 .cookies button:hover{ background:#22346b; }
 .con-cookies .wa-widget, .con-cookies .wl-sticky{ visibility:hidden; }
 @media (max-width:560px){ .cookies{ left:12px; bottom:12px; width:calc(100vw - 24px); } }
+/* A la derecha: así no tapa el CTA del hero, que va a la izquierda */
+@media (min-width:821px){ .cookies{ left:auto; right:24px; } }
 
 /* ─── FOOTER Y CHAT ─── */
 .footer-links{ flex-wrap:wrap; gap:10px 22px; }

@@ -19,7 +19,7 @@ var LEADS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyQwwVH-yDvvtR63v-
    Con los dos campos vacíos no se carga nada ni aparece el aviso de cookies.
    ═══════════════════════════════════════════════════════ */
 var MEDICION = {
-  GA4_ID: "",        /* ejemplo de formato: G-XXXXXXXXXX */
+  GA4_ID: "G-QEN05JMMD3",
   META_PIXEL_ID: ""  /* solo números */
 };
 
@@ -82,10 +82,31 @@ function medir(evento, datos) {
     document.body.classList.add("con-cookies");
   }
 
+  /* En pantallas bajas el aviso taparía el CTA principal: espera a que la persona baje un poco */
+  function preguntarSinTapar() {
+    preguntar();
+    var caja = document.getElementById("cookies");
+    var cta = document.querySelector(".hero .btn-primary, .page-hero .btn-primary, .wl-hero .btn-primary");
+    function revisar() {
+      var a = caja.getBoundingClientRect(), b = cta ? cta.getBoundingClientRect() : null;
+      var tapa = b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      caja.style.visibility = tapa ? "hidden" : "";
+      document.body.classList.toggle("con-cookies", !tapa);
+      if (!tapa) { window.removeEventListener("scroll", revisar); window.removeEventListener("resize", revisar); }
+    }
+    window.addEventListener("scroll", revisar, { passive: true });
+    window.addEventListener("resize", revisar);
+    revisar();
+  }
+
   if (guardado === "si") cargar();
-  else if (guardado !== "no") preguntar();
+  else if (guardado !== "no") preguntarSinTapar();
   var abrir = document.getElementById("cookies-abrir");
-  if (abrir) { abrir.hidden = false; abrir.addEventListener("click", preguntar); }
+  if (abrir) { abrir.hidden = false; abrir.addEventListener("click", function () {
+    var previa = document.getElementById("cookies");
+    if (previa) { previa.style.visibility = ""; document.body.classList.add("con-cookies"); }
+    preguntar();
+  }); }
 })();
 
 /* Desde qué parte de la página se hizo clic: header, menu, hero, cierre, planes, embudo… */

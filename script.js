@@ -479,7 +479,7 @@ document.addEventListener("click", function (e) {
     {
       id: "portafolio",
       kw: ["portafolio", "proyectos", "casos", "trabajos", "ejemplos", "clientes", "referencias", "casos de exito", "muestras", "han hecho"],
-      a: "Hemos trabajado con <strong>Confluencia de Liderazgo, Perú Crafted Experiences, Impacto Evangelístico, Online Impacto, Colegio Elim y Transportes Bracar</strong>, entre otras marcas. En cada caso indicamos qué etapas del embudo trabajamos.",
+      a: "Hemos trabajado con <strong>Confluencia de Liderazgo, Perú Crafted Experiences, Impacto Evangelístico, Online Impacto, Colegio Elim, Transportes Bracar y Quick &amp; Better</strong>, entre otras marcas. En cada caso indicamos qué etapas del embudo trabajamos.",
       c: [{ t: "Ver casos", q: "__link:/portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
     },
     {

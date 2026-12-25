@@ -4,7 +4,7 @@
 
 /* Número oficial de WhatsApp */
 var WA_NUMBER = "51924171401";
-var WA_DEFAULT = "Hola, me comunico desde visualgroup.net. Me interesa conocer más sobre los servicios de VISUAL Group.";
+var WA_DEFAULT = "Hola, quiero mi DIAGNÓSTICO gratuito. Mi negocio es: ";
 function waLink(msg) {
   return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg || WA_DEFAULT);
 }
@@ -14,35 +14,87 @@ function waLink(msg) {
    formulario usa el envío por correo de respaldo (FormSubmit). */
 var LEADS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyQwwVH-yDvvtR63v-af0bfjFH08zPKVTb6UB1WzUNelKBV4eaFeMUW-FtIqIqEF1Oj/exec";
 
-/* ─── PRELOADER ─── */
-(function () {
-  var pre = document.getElementById("preloader");
-  var body = document.body;
-  var hidden = false;
+/* ═══════════════════════════════════════════════════════
+   MEDICIÓN · único lugar para configurar GA4 y Meta Pixel
+   Con los dos campos vacíos no se carga nada ni aparece el aviso de cookies.
+   ═══════════════════════════════════════════════════════ */
+var MEDICION = {
+  GA4_ID: "",        /* ejemplo de formato: G-XXXXXXXXXX */
+  META_PIXEL_ID: ""  /* solo números */
+};
 
-  function hide() {
-    if (hidden) return;
-    hidden = true;
-    if (pre) pre.classList.add("done");
-    body.classList.remove("is-loading");
+var REDUCIR = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Eventos: click_whatsapp, enviar_diagnostico, ver_etapa_embudo, click_nivel.
+   Nunca pasar aquí nombre, teléfono, correo ni texto escrito por el visitante. */
+function medir(evento, datos) {
+  if (window.gtag) window.gtag("event", evento, datos || {});
+  if (window.fbq) window.fbq("trackCustom", evento, datos || {});
+}
+
+(function () {
+  if (!MEDICION.GA4_ID && !MEDICION.META_PIXEL_ID) return;
+  var CLAVE = "vg_cookies";
+  var guardado = null;
+  try { guardado = localStorage.getItem(CLAVE); } catch (e) {}
+
+  function cargar() {
+    if (MEDICION.GA4_ID) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", MEDICION.GA4_ID);
+      var g = document.createElement("script");
+      g.async = true;
+      g.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(MEDICION.GA4_ID);
+      document.head.appendChild(g);
+    }
+    if (MEDICION.META_PIXEL_ID) {
+      var f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
+      window._fbq = f; f.push = f; f.loaded = true; f.version = "2.0"; f.queue = [];
+      var m = document.createElement("script");
+      m.async = true;
+      m.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(m);
+      f("init", MEDICION.META_PIXEL_ID);
+      f("track", "PageView");
+    }
   }
 
-  if (!pre) { body.classList.remove("is-loading"); return; }
-
-  window.addEventListener("load", function () { setTimeout(hide, 2200); });
-  setTimeout(hide, 3600);
-})();
-
-/* ─── HERO BACKGROUND VIDEO ─── */
-(function () {
-  var v = document.getElementById("hero-video");
-  if (!v) return;
-  v.muted = true;
-  var attempt = v.play();
-  if (attempt && typeof attempt.catch === "function") {
-    attempt.catch(function () { /* autoplay blocked: poster stays visible */ });
+  function preguntar() {
+    if (document.getElementById("cookies")) return;
+    var caja = document.createElement("div");
+    caja.className = "cookies"; caja.id = "cookies";
+    caja.setAttribute("role", "region");
+    caja.setAttribute("aria-label", "Aviso de cookies");
+    caja.innerHTML = '<p>Usamos cookies de medición para saber qué páginas ayudan más. Solo se activan si las aceptas. <a href="/privacidad">Más información</a></p>' +
+      '<div><button type="button" data-ok="si">Aceptar</button><button type="button" data-ok="no">Rechazar</button></div>';
+    caja.addEventListener("click", function (e) {
+      var r = e.target.getAttribute("data-ok");
+      if (!r) return;
+      var antes = guardado; guardado = r;
+      try { localStorage.setItem(CLAVE, r); } catch (err) {}
+      caja.remove(); document.body.classList.remove("con-cookies");
+      if (r === "si" && antes !== "si") cargar();
+      if (r === "no" && antes === "si") window.location.reload();
+    });
+    document.body.appendChild(caja);
+    document.body.classList.add("con-cookies");
   }
+
+  if (guardado === "si") cargar();
+  else if (guardado !== "no") preguntar();
+  var abrir = document.getElementById("cookies-abrir");
+  if (abrir) { abrir.hidden = false; abrir.addEventListener("click", preguntar); }
 })();
+
+document.addEventListener("click", function (e) {
+  if (!e.target.closest) return;
+  var w = e.target.closest('a[href*="wa.me/"]');
+  if (w && w.id !== "wa-launcher") medir("click_whatsapp", { ubicacion: w.getAttribute("data-ubicacion") || "pagina" });
+  var n = e.target.closest("[data-nivel]");
+  if (n) medir("click_nivel", { nivel: n.getAttribute("data-nivel") });
+});
 
 /* ─── REVEAL ON SCROLL ─── */
 (function () {
@@ -52,7 +104,7 @@ var LEADS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyQwwVH-yDvvtR63v-
     reveals.forEach(function (el) { el.classList.add("is-visible"); });
   }
 
-  if (!("IntersectionObserver" in window)) { showAll(); return; }
+  if (REDUCIR || !("IntersectionObserver" in window)) { showAll(); return; }
 
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
@@ -70,7 +122,7 @@ var LEADS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyQwwVH-yDvvtR63v-
 /* ─── LENIS SMOOTH SCROLL (optional, guarded) ─── */
 var lenis = null;
 try {
-  if (typeof Lenis !== "undefined") {
+  if (typeof Lenis !== "undefined" && !REDUCIR) {
     lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
     var raf = function (time) { lenis.raf(time); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
@@ -90,52 +142,200 @@ try {
   onScroll();
 })();
 
-/* ─── MOBILE MENU ─── */
+/* ─── MENÚ DESPLEGABLE (escritorio, desde 1101px) ─── */
+var cerrarPaneles = function () {};
 (function () {
-  var mobileMenu  = document.getElementById("mobile-menu");
-  var navToggle   = document.getElementById("nav-toggle");
-  var mobileClose = document.getElementById("mobile-close");
-  if (!mobileMenu || !navToggle) return;
+  var navbar = document.getElementById("navbar");
+  if (!navbar) return;
+  var botones = [].slice.call(navbar.querySelectorAll(".nav-links button[aria-controls]"));
+  var abierto = null;
 
-  function openMenu() {
-    mobileMenu.classList.add("open");
-    navToggle.classList.add("open");
-    document.body.style.overflow = "hidden";
+  function panelDe(b) { return document.getElementById(b.getAttribute("aria-controls")); }
+  function cerrar() {
+    if (!abierto) return;
+    abierto.setAttribute("aria-expanded", "false");
+    panelDe(abierto).classList.remove("abierto");
+    navbar.classList.remove("menu-abierto");
+    abierto = null;
   }
-  function closeMenu() {
-    mobileMenu.classList.remove("open");
-    navToggle.classList.remove("open");
-    document.body.style.overflow = "";
+  function abrir(b) {
+    var cambio = !!abierto;
+    /* Al pasar de un panel al otro no se repite la animación, así no parpadea */
+    navbar.classList.toggle("sin-transicion", cambio);
+    cerrar();
+    var panel = panelDe(b);
+    if (panel.classList.contains("mega--rubro")) {
+      var x = b.getBoundingClientRect().left - navbar.getBoundingClientRect().left;
+      panel.style.setProperty("--mega-x", Math.max(16, Math.min(x, window.innerWidth - 376)) + "px");
+    }
+    b.setAttribute("aria-expanded", "true");
+    panel.classList.add("abierto");
+    panel.scrollTop = 0;
+    navbar.classList.add("menu-abierto");
+    abierto = b;
   }
+  cerrarPaneles = cerrar;
 
-  window.__closeMobileMenu = closeMenu;
+  /* Con mouse o dedo decide el clic; el cierre por foco es solo para teclado */
+  var puntero = false;
+  document.addEventListener("pointerdown", function () { puntero = true; }, true);
+  document.addEventListener("keydown", function () { puntero = false; }, true);
 
-  navToggle.addEventListener("click", openMenu);
-  if (mobileClose) mobileClose.addEventListener("click", closeMenu);
-  document.querySelectorAll(".mobile-link, .mobile-wa-btn").forEach(function (link) {
-    link.addEventListener("click", closeMenu);
+  botones.forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (abierto === b) { navbar.classList.remove("sin-transicion"); cerrar(); }
+      else abrir(b);
+    });
+    var panel = panelDe(b);
+    panel.addEventListener("click", function (e) { if (e.target.closest("a")) cerrar(); });
+    [b, panel].forEach(function (zona) {
+      zona.addEventListener("focusout", function (e) {
+        var a = e.relatedTarget;
+        if (!puntero && abierto === b && a && a !== b && !panel.contains(a)) { navbar.classList.remove("sin-transicion"); cerrar(); }
+      });
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && abierto) { var b = abierto; navbar.classList.remove("sin-transicion"); cerrar(); b.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (abierto && !abierto.contains(e.target) && !panelDe(abierto).contains(e.target)) { navbar.classList.remove("sin-transicion"); cerrar(); }
   });
 })();
 
-/* ─── SMOOTH ANCHOR SCROLL (same-page anchors only) ─── */
-document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-  anchor.addEventListener("click", function (e) {
-    var href = this.getAttribute("href");
-    if (href === "#" || href.length < 2) return;
-    var target = document.querySelector(href);
-    if (!target) return;
-    e.preventDefault();
-    if (window.__closeMobileMenu) window.__closeMobileMenu();
-    if (lenis) {
-      lenis.scrollTo(target, { offset: -76, duration: 1.2 });
-    } else {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+/* ─── MENÚ EN TABLET Y CELULAR (hasta 1100px) ─── */
+(function () {
+  var menu   = document.getElementById("mobile-menu");
+  var boton  = document.getElementById("nav-toggle");
+  var navbar = document.getElementById("navbar");
+  if (!menu || !boton) return;
+
+  function poner(abrir) {
+    menu.classList.toggle("open", abrir);
+    boton.classList.toggle("open", abrir);
+    boton.setAttribute("aria-expanded", abrir ? "true" : "false");
+    boton.setAttribute("aria-label", abrir ? "Cerrar menú" : "Abrir menú");
+    navbar.classList.toggle("menu-abierto", abrir);
+    document.body.classList.toggle("menu-movil", abrir);
+    if (lenis) { abrir ? lenis.stop() : lenis.start(); }
+  }
+  function estaAbierto() { return menu.classList.contains("open"); }
+  window.__closeMobileMenu = function () { if (estaAbierto()) poner(false); };
+
+  boton.addEventListener("click", function () { poner(!estaAbierto()); });
+  menu.addEventListener("click", function (e) { if (e.target.closest("a")) poner(false); });
+  menu.querySelectorAll(".m-abre").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var abrir = b.getAttribute("aria-expanded") !== "true";
+      menu.querySelectorAll(".m-abre").forEach(function (o) {
+        var si = o === b && abrir;
+        o.setAttribute("aria-expanded", si ? "true" : "false");
+        document.getElementById(o.getAttribute("aria-controls")).hidden = !si;
+      });
+    });
   });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && estaAbierto()) { poner(false); boton.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (estaAbierto() && !menu.contains(e.target) && !boton.contains(e.target)) poner(false);
+  });
+  menu.addEventListener("focusout", function (e) {
+    var a = e.relatedTarget;
+    if (estaAbierto() && a && a !== boton && !menu.contains(a)) poner(false);
+  });
+
+  /* Al cruzar 1100px se cierra lo que esté abierto: nunca hay dos menús a la vez */
+  window.matchMedia("(max-width: 1100px)").addEventListener("change", function () {
+    window.__closeMobileMenu(); cerrarPaneles();
+  });
+})();
+
+/* ─── ANCLAS DE LA MISMA PÁGINA ─── */
+document.addEventListener("click", function (e) {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !e.target.closest) return;
+  var a = e.target.closest('a[href*="#"]');
+  if (!a || a.target === "_blank" || a.hash.length < 2) return;
+  var limpio = function (p) { return p.replace(/(index)?\.html$/, "").replace(/(.)\/$/, "$1"); };
+  if (a.origin !== location.origin || limpio(a.pathname) !== limpio(location.pathname)) return;
+  var destino = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+  if (!destino) return;
+  e.preventDefault();
+  var pestana = a.getAttribute("data-tab");
+  if (pestana) { var r = document.getElementById("pt-" + pestana); if (r) r.checked = true; }
+  if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+  if (lenis) lenis.scrollTo(destino, { offset: -(parseFloat(getComputedStyle(destino).scrollMarginTop) || 76), duration: 1 });
+  else destino.scrollIntoView({ behavior: REDUCIR ? "auto" : "smooth" });
+  if (!destino.hasAttribute("tabindex")) destino.setAttribute("tabindex", "-1");
+  destino.focus({ preventScroll: true });
 });
 
+/* ─── EMBUDO INTERACTIVO (home) ─── */
+(function () {
+  var ui = document.getElementById("embudo-ui");
+  if (!ui) return;
+  var lista   = ui.querySelector(".embudo-tabs");
+  var tabs    = [].slice.call(ui.querySelectorAll(".embudo-tab"));
+  var paneles = [].slice.call(ui.querySelectorAll(".embudo-panel"));
+  var accs    = [].slice.call(ui.querySelectorAll(".embudo-acc"));
+  var cuerpos = [].slice.call(ui.querySelectorAll(".embudo-cuerpo"));
+  var angosto = window.matchMedia("(max-width: 900px)");
+  var activa  = 0;
+
+  function pintar() {
+    var m = angosto.matches;
+    tabs.forEach(function (t, i) {
+      t.setAttribute("aria-selected", i === activa ? "true" : "false");
+      t.tabIndex = i === activa ? 0 : -1;
+      paneles[i].classList.toggle("oculta", !m && i !== activa);
+      if (m) { paneles[i].removeAttribute("role"); paneles[i].removeAttribute("aria-labelledby"); paneles[i].removeAttribute("tabindex"); }
+      else { paneles[i].setAttribute("role", "tabpanel"); paneles[i].setAttribute("aria-labelledby", t.id); paneles[i].tabIndex = 0; }
+      cuerpos[i].hidden = m && i !== activa;
+      accs[i].setAttribute("aria-expanded", i === activa ? "true" : "false");
+    });
+  }
+  function elegir(i) {
+    if (i === activa) return;
+    activa = i; pintar();
+    if (i >= 0) medir("ver_etapa_embudo", { etapa: tabs[i].getAttribute("data-etapa") });
+  }
+
+  lista.setAttribute("role", "tablist");
+  lista.setAttribute("aria-orientation", "vertical");
+  tabs.forEach(function (t, i) {
+    t.setAttribute("role", "tab");
+    t.setAttribute("aria-controls", paneles[i].id);
+    t.addEventListener("click", function () { elegir(i); });
+    t.addEventListener("keydown", function (e) {
+      var n = tabs.length, d = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (d === undefined) return;
+      e.preventDefault();
+      d = (d + n) % n; elegir(d); tabs[d].focus();
+    });
+  });
+  accs.forEach(function (b, i) { b.addEventListener("click", function () { elegir(activa === i ? -1 : i); }); });
+  angosto.addEventListener("change", function () { if (activa < 0) activa = 0; pintar(); });
+  pintar();
+
+  function entrar() { ui.classList.add("is-in"); setTimeout(function () { ui.classList.add("lista"); }, 1100); }
+  if (REDUCIR || !("IntersectionObserver" in window)) { entrar(); return; }
+  var io = new IntersectionObserver(function (es) {
+    if (es[0].isIntersecting) { io.disconnect(); entrar(); }
+  }, { threshold: 0.2 });
+  io.observe(ui);
+})();
+
+/* ─── BARRA FIJA DE /web ─── */
+(function () {
+  var barra = document.getElementById("wl-sticky");
+  if (!barra) return;
+  function ver() { barra.classList.toggle("show", window.scrollY > 620); }
+  window.addEventListener("scroll", ver, { passive: true });
+  ver();
+})();
+
 /* ═══════════════════════════════════════════════════════
-   ASISTENTE CONVERSACIONAL · RAQUEL (chatbot + derivación a WhatsApp)
+   ASESOR VISUAL (respuestas programadas + derivación a WhatsApp)
    ═══════════════════════════════════════════════════════ */
 (function () {
   var widget = document.getElementById("wa-widget");
@@ -163,7 +363,9 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
 
   /* ── atajos para derivar a WhatsApp con contexto ── */
   function waChip(label, msg) { return { t: label, wa: msg }; }
-  var ASESOR = waChip("💬 Hablar con un asesor", "Hola, quisiera hablar con un asesor de VISUAL Group.");
+  var DIAG_MSG = "Hola, quiero mi DIAGNÓSTICO gratuito. Mi negocio es: ";
+  var ASESOR = waChip("Hablar con una persona", "Hola, quisiera hablar con una persona de VISUAL Group.");
+  var DIAGNOSTICO = { t: "Quiero mi diagnóstico", q: "__link:/contacto#diagnostico" };
 
   /* ═══ BASE DE CONOCIMIENTO ═══
      Cada intención: kw (palabras clave), a (respuesta HTML), c (chips de seguimiento). */
@@ -171,128 +373,158 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
     {
       id: "saludo",
       kw: ["hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "que tal", "hey", "holi", "saludos"],
-      a: "¡Hola! 👋 Soy el <strong>Asesor VISUAL</strong>, de VISUAL Group. Puedo contarte sobre nuestros <strong>servicios, precios, proyectos</strong> y ayudarte a dar el siguiente paso. ¿Qué te gustaría saber? 😊",
-      c: [{ t: "Ver servicios", q: "servicios" }, { t: "Precios y planes", q: "precios" }, { t: "Ver proyectos", q: "portafolio" }]
+      a: "Hola, soy el <strong>Asesor VISUAL</strong>. Te cuento cómo funciona el embudo, te doy precios o te paso con una persona. ¿Qué necesitas?",
+      c: [{ t: "Cómo funciona", q: "embudo" }, { t: "Precios", q: "precios" }, DIAGNOSTICO]
+    },
+    {
+      id: "embudo",
+      kw: ["embudo", "embudos", "como funciona", "visual ventas", "funnel", "etapas", "etapa", "sistema", "vender mas", "mas ventas", "clientes nuevos"],
+      a: "<strong>VISUAL Ventas</strong> es un sistema de cuatro etapas:<br><br><strong>Atracción:</strong> que te descubra la persona correcta.<br><strong>Interacción:</strong> que te conozca y confíe.<br><strong>Conversión:</strong> que te escriba, reserve o compre.<br><strong>Fidelización:</strong> que vuelva y te recomiende.<br><br>Empezamos por la etapa donde hoy pierdes más clientes.",
+      c: [{ t: "Ver ejemplos por rubro", q: "__link:/embudos" }, { t: "Niveles y precios", q: "precios" }, DIAGNOSTICO]
+    },
+    {
+      id: "diagnostico",
+      kw: ["diagnostico", "diagnostico gratuito", "reunion", "meet", "agendar", "cita", "asesoria", "gratis", "gratuito"],
+      a: "Son <strong>20 minutos por Meet</strong>, sin costo y sin compromiso. Revisamos tu caso y te llevas una hoja con tus cuatro etapas, dónde se escapan ventas y tres mejoras concretas.",
+      c: [{ t: "Llenar el formulario", q: "__link:/contacto#diagnostico" }, waChip("Pedirlo por WhatsApp", DIAG_MSG)]
     },
     {
       id: "servicios",
-      kw: ["servicio", "servicios", "que hacen", "que ofrecen", "a que se dedican", "que ofreces", "ayudan", "rubro", "hacen"],
-      a: "En VISUAL Group hacemos que tu marca <strong>entre por los ojos</strong> 👀. Te ayudamos con:<br><br>📱 <strong>Gestión de redes & contenido</strong> (reels, historias, flyers, carruseles)<br>🎬 <strong>Producción de reels y video</strong><br>🚀 <strong>Campañas de Ads</strong> (Meta / Instagram)<br>🎨 <strong>Branding y diseño gráfico</strong><br>💻 <strong>Páginas web y tiendas online</strong><br>📸 <strong>Cobertura audiovisual de eventos</strong><br><br>¿Sobre cuál te cuento más?",
-      c: [{ t: "Redes & contenido", q: "redes" }, { t: "Página web", q: "web" }, { t: "Precios", q: "precios" }]
+      kw: ["servicio", "servicios", "que hacen", "que ofrecen", "a que se dedican", "que ofreces", "ayudan", "hacen"],
+      a: "Construimos el embudo que lleva a tu cliente desde el anuncio hasta la venta:<br><br><strong>Atraer:</strong> Meta Ads, Google Ads, reels y video.<br><strong>Interactuar:</strong> redes sociales, branding y diseño.<br><strong>Convertir:</strong> landing, web, tienda online y agentes de IA.<br><strong>Fidelizar:</strong> email, reportes y cobertura de eventos.",
+      c: [{ t: "Ver servicios", q: "__link:/servicios" }, { t: "Precios", q: "precios" }, DIAGNOSTICO]
     },
     {
       id: "precios",
-      kw: ["precio", "precios", "cuanto cuesta", "cuanto sale", "costo", "costos", "tarifa", "tarifas", "plan", "planes", "paquete", "paquetes", "cotizacion", "presupuesto", "inversion", "vale", "cuanto"],
-      a: "Con gusto 😊 Estos son nuestros rangos (en soles S/):<br><br>📱 <strong>Redes & contenido</strong> — desde <strong>S/ 900/mes</strong> (Start), S/ 1,200 (Mid), S/ 1,600 (Pro).<br>🚀 <strong>Redes + Ads</strong> — desde <strong>S/ 4,000/mes</strong> con campañas de Ads y reporte mensual.<br>💻 <strong>Web</strong> — Landing <strong>S/ 1,990</strong> · Sitio corporativo desde <strong>S/ 3,490</strong> · Tienda online desde <strong>S/ 6,490</strong> (pago único).<br>📸 <strong>Cobertura audiovisual</strong> — desde <strong>S/ 200</strong> por jornada.<br><br>👉 Mira el detalle en <a href=\"/servicios\">Servicios</a>. ¿Te preparo una propuesta a tu medida?",
-      c: [{ t: "Ver tabla completa", q: "__link:/servicios" }, waChip("💬 Cotizar por WhatsApp", "Hola, quisiera una cotización de VISUAL Group. Mi marca/negocio es:")]
+      kw: ["precio", "precios", "cuanto cuesta", "cuanto sale", "costo", "costos", "tarifa", "tarifas", "plan", "planes", "paquete", "paquetes", "cotizacion", "presupuesto", "vale", "cuanto", "nivel", "niveles", "arranque", "motor", "escala"],
+      a: "Precios en soles:<br><br><strong>VISUAL Ventas Arranque:</strong> desde S/ 1,990. Motor y Escala se cotizan después del diagnóstico.<br><strong>Redes:</strong> S/ 900, S/ 1,200 o S/ 1,600 al mes.<br><strong>Redes + Ads:</strong> desde S/ 3,000 al mes.<br><strong>Landing:</strong> S/ 1,990. <strong>Sitio corporativo:</strong> desde S/ 3,490. <strong>Tienda online:</strong> desde S/ 6,490.<br><strong>Cobertura de eventos:</strong> desde S/ 200 por jornada.<br><br>La inversión en anuncios se paga aparte.",
+      c: [{ t: "Ver qué incluye", q: "__link:/servicios#planes" }, DIAGNOSTICO, waChip("Cotizar por WhatsApp", "Hola, quisiera una cotización de VISUAL Group. Mi negocio es: ")]
     },
     {
       id: "redes",
       kw: ["redes", "red social", "redes sociales", "contenido", "community", "instagram", "tiktok", "social media", "publicaciones", "posts", "historias", "stories", "manejo de redes"],
-      a: "📱 Nuestra <strong>gestión de redes</strong> incluye reels, historias, flyers y carruseles con estrategia, copy y publicación. Los planes van <strong>desde S/ 900/mes</strong>, y los planes con <strong>Ads</strong> desde S/ 4,000/mes.<br><br>Creamos contenido que conecta y hace crecer tu comunidad ✨. ¿Te armo un plan según tus metas?",
-      c: [{ t: "Ver planes", q: "__link:/servicios" }, { t: "Producción de reels", q: "reels" }, ASESOR]
+      a: "Las redes son la etapa de <strong>interacción</strong>: ahí te conocen y empiezan a confiar. <strong>Redes</strong> va desde S/ 900 al mes y <strong>Redes + Ads</strong> desde S/ 3,000 al mes. La inversión en anuncios se paga aparte.",
+      c: [{ t: "Ver qué incluye", q: "__link:/servicios#planes" }, { t: "Reels y video", q: "reels" }, DIAGNOSTICO]
     },
     {
       id: "reels",
-      kw: ["reel", "reels", "video", "videos", "grabacion", "produccion", "edicion", "audiovisual contenido"],
-      a: "🎬 Producimos <strong>reels y video</strong> pensados para captar atención en los primeros segundos: guion, grabación y edición dinámica. Están incluidos en todos los planes de redes (de 4 a 15 reels al mes según el plan).<br><br>¿Quieres ver ejemplos o cotizar?",
-      c: [{ t: "Ver proyectos", q: "portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
+      kw: ["reel", "reels", "video", "videos", "grabacion", "produccion", "edicion"],
+      a: "Hacemos guion, grabación y edición de <strong>reels y video</strong> corto. Cada pieza lleva a un siguiente paso: tu página o tu WhatsApp. Están incluidos en Redes y en Redes + Ads, de 4 a 15 reels al mes.",
+      c: [{ t: "Ver casos", q: "__link:/portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
     },
     {
       id: "ads",
-      kw: ["ads", "publicidad", "campana", "campanas", "pauta", "meta ads", "facebook ads", "anuncios", "pauta publicitaria", "performance"],
-      a: "🚀 Gestionamos <strong>campañas de Ads</strong> en Meta (Facebook / Instagram) para traer tráfico, leads y ventas. Vienen dentro de nuestros <strong>planes Redes + Ads desde S/ 4,000/mes</strong>, con programación de contenido y reporte mensual.<br><br>¿Te interesa escalar con publicidad?",
-      c: [{ t: "Ver planes + Ads", q: "__link:/servicios" }, waChip("💬 Cotizar Ads", "Hola, me interesan los planes de redes + Ads de VISUAL Group.")]
+      kw: ["ads", "publicidad", "campana", "campanas", "pauta", "meta ads", "google ads", "facebook ads", "anuncios", "anuncio", "remarketing"],
+      a: "Los anuncios abren el embudo: hacen que te descubra la persona correcta. Trabajamos con <strong>Meta Ads y Google Ads</strong>. <strong>Redes + Ads</strong> va desde S/ 3,000 al mes. La inversión en anuncios es un monto aparte que definimos contigo antes de empezar.",
+      c: [{ t: "Ver qué incluye", q: "__link:/servicios#planes" }, DIAGNOSTICO, waChip("Consultar por Ads", "Hola, me interesa Redes + Ads de VISUAL Group. Mi negocio es: ")]
+    },
+    {
+      id: "ia",
+      kw: ["ia", "inteligencia artificial", "agente de ia", "agentes de ia", "chatbot", "bot", "automatizar", "automatizacion", "automatizaciones"],
+      a: "Usamos IA para lanzar antes y personas para que venda. La estrategia y la revisión final son de nuestro equipo.<br><br>También preparamos <strong>agentes de IA</strong> que responden dudas y califican consultas. Se cotizan según tu caso.<br><br>Yo no uso IA: mis respuestas están programadas.",
+      c: [DIAGNOSTICO, waChip("Consultar por agentes", "Hola, quiero un agente de IA para mi negocio. Mi negocio es: ")]
+    },
+    {
+      id: "email",
+      kw: ["email marketing", "correos", "newsletter", "mailing", "fidelizar", "fidelizacion", "que vuelvan"],
+      a: "El <strong>email marketing</strong> sirve para volver a hablarle a quien ya te conoce: novedades, recordatorios y seguimiento después de la compra. Se cotiza según tu caso.",
+      c: [DIAGNOSTICO, ASESOR]
     },
     {
       id: "web",
-      kw: ["web", "pagina", "pagina web", "sitio", "sitio web", "landing", "tienda", "tienda online", "ecommerce", "e commerce", "online", "desarrollo web", "pagina de ventas"],
-      a: "💻 Desarrollamos <strong>webs que venden</strong>:<br><br>• <strong>Landing page</strong> — S/ 1,990 (pago único)<br>• <strong>Sitio web corporativo</strong> — desde S/ 3,490<br>• <strong>Tienda online</strong> — desde S/ 6,490<br><br>Diseño UX/UI a medida, WhatsApp + redes, Google Maps y Analytics. ¿Qué tipo de web necesitas?",
-      c: [{ t: "Ver proyectos web", q: "__link:/portafolio" }, waChip("💬 Quiero mi web", "Hola, quiero cotizar una página web / tienda online con VISUAL Group.")]
+      kw: ["web", "pagina", "pagina web", "sitio", "sitio web", "landing", "tienda", "tienda online", "ecommerce", "e commerce", "desarrollo web", "pagina de ventas"],
+      a: "La web es la etapa donde la visita se convierte en consulta:<br><br><strong>Landing:</strong> S/ 1,990.<br><strong>Sitio corporativo:</strong> desde S/ 3,490.<br><strong>Tienda online:</strong> desde S/ 6,490.<br><br>Son de pago único.",
+      c: [{ t: "Ver páginas web", q: "__link:/web" }, waChip("Quiero mi web", "Hola, quiero cotizar una página web o tienda online con VISUAL Group. Mi negocio es: ")]
     },
     {
       id: "cobertura",
       kw: ["cobertura", "foto", "fotos", "fotografia", "evento", "eventos", "sesion", "grabacion evento", "audiovisual", "filmacion"],
-      a: "📸 Hacemos <strong>cobertura audiovisual</strong> de eventos y marcas, cotizada por jornada:<br><br>• <strong>Básica</strong> (1–2 h) — S/ 200–400<br>• <strong>Intermedia</strong> (3–5 h) — S/ 600–1,000<br>• <strong>Completa</strong> (6–8 h) — S/ 1,200–1,600<br><br>Incluye fotos editadas, reels e historias. ¿Para qué fecha lo necesitas?",
-      c: [waChip("💬 Reservar cobertura", "Hola, quiero reservar una cobertura audiovisual. La fecha/evento es:")]
+      a: "Hacemos <strong>cobertura de eventos</strong> por jornada:<br><br><strong>Básica</strong> (1 a 2 h): S/ 200 a 400.<br><strong>Intermedia</strong> (3 a 5 h): S/ 600 a 1,000.<br><strong>Completa</strong> (6 a 8 h): S/ 1,200 a 1,600.",
+      c: [waChip("Reservar cobertura", "Hola, quiero reservar una cobertura audiovisual. La fecha y el evento son: "), { t: "Ver qué incluye", q: "__link:/servicios#planes" }]
     },
     {
       id: "branding",
       kw: ["branding", "marca", "logo", "logotipo", "identidad", "diseno grafico", "diseno", "imagen de marca", "manual de marca"],
-      a: "🎨 Construimos tu <strong>identidad de marca</strong>: diseño gráfico, línea visual coherente, flyers y piezas que se reconocen al instante. Lo integramos con tu estrategia de contenido para que todo hable el mismo idioma.<br><br>¿Partes de cero o ya tienes una marca?",
-      c: [{ t: "Ver proyectos", q: "portafolio" }, ASESOR]
+      a: "Trabajamos <strong>branding y diseño</strong>: identidad visual y piezas coherentes para que tu marca se reconozca. Es parte de la etapa de interacción, donde el cliente te conoce y confía.",
+      c: [{ t: "Ver casos", q: "__link:/portafolio" }, ASESOR]
+    },
+    {
+      id: "rubros",
+      kw: ["rubro", "rubros", "taller", "talleres", "automotriz", "autos", "repuestos", "restaurante", "restaurantes", "comida", "viajes", "agencia de viajes", "turismo"],
+      a: "Tenemos tres ejemplos ilustrativos de cómo se vería el embudo: taller mecánico, restaurante y agencia de viajes. Si tu negocio es otro, lo vemos en el diagnóstico.",
+      c: [{ t: "Automotriz", q: "__link:/embudos#automotriz" }, { t: "Restaurantes", q: "__link:/embudos#restaurantes" }, { t: "Agencias de viajes", q: "__link:/embudos#viajes" }, DIAGNOSTICO]
     },
     {
       id: "portafolio",
       kw: ["portafolio", "proyectos", "casos", "trabajos", "ejemplos", "clientes", "referencias", "casos de exito", "muestras", "han hecho"],
-      a: "✨ Hemos impulsado marcas como <strong>Impacto Evangelístico, Online Impacto, Colegio Elim, Perú Crafted Experiences, Transportes Bracar, Obimedic y Full Car Gavilán</strong>, entre otras.<br><br>👉 Mira los casos y webs en <a href=\"/portafolio\">Portafolio</a>.",
-      c: [{ t: "Abrir portafolio", q: "__link:/portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
+      a: "Hemos trabajado con <strong>Confluencia de Liderazgo, Perú Crafted Experiences, Impacto Evangelístico, Online Impacto, Colegio Elim y Transportes Bracar</strong>, entre otras marcas. En cada caso indicamos qué etapas del embudo trabajamos.",
+      c: [{ t: "Ver casos", q: "__link:/portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
     },
     {
       id: "nosotros",
-      kw: ["nosotros", "quienes son", "quien es", "empresa", "agencia", "equipo", "historia", "diseñadores", "desarrolladores", "sobre ustedes", "acerca"],
-      a: "Somos <strong>VISUAL Group</strong>, una agencia creativa y digital en Lima 🇵🇪, con un equipo multidisciplinario de diseñadores, realizadores audiovisuales, desarrolladores web y agentes de IA. Combinamos estrategia, contenido y desarrollo para que las marcas crezcan de verdad.<br><br>Conócenos más en <a href=\"/nosotros\">Nosotros</a>.",
-      c: [{ t: "Ver servicios", q: "servicios" }, { t: "Ver proyectos", q: "portafolio" }]
+      kw: ["nosotros", "quienes son", "quien es", "empresa", "agencia", "equipo", "diseñadores", "desarrolladores", "sobre ustedes", "acerca"],
+      a: "Somos <strong>VISUAL Group</strong>, de Lima. No somos una agencia más de contenido: construimos el embudo que lleva a tu cliente desde el anuncio hasta la venta, con diseñadores, realizadores audiovisuales y desarrolladores web.",
+      c: [{ t: "Conocer más", q: "__link:/nosotros" }, { t: "Cómo funciona", q: "embudo" }]
     },
     {
       id: "contacto",
       kw: ["contacto", "contactar", "telefono", "numero", "celular", "correo", "email", "mail", "escribir", "llamar", "como los contacto", "comunicar"],
-      a: "¡Hablemos! 💬<br><br>📞 WhatsApp: <strong>+51 924 171 401</strong><br>✉️ Correo: <strong>administracion@visualgroup.net</strong><br>📷 Instagram / TikTok: <strong>@visualgroup_pe</strong><br><br>Puedo abrirte WhatsApp ahora mismo 👇",
-      c: [ASESOR, { t: "Ir a Contacto", q: "__link:/contacto" }]
+      a: "WhatsApp: <strong>+51 924 171 401</strong><br>Correo: <strong>administracion@visualgroup.net</strong><br>Instagram y TikTok: <strong>@visualgroup_pe</strong>",
+      c: [ASESOR, DIAGNOSTICO]
     },
     {
       id: "ubicacion",
       kw: ["ubicacion", "donde estan", "direccion", "lima", "peru", "presencial", "oficina", "ciudad", "atienden en"],
-      a: "📍 Estamos en <strong>Lima, Perú</strong>. Trabajamos con clientes de todo el país de forma <strong>online</strong>, y coordinamos sesiones o coberturas <strong>presenciales</strong> según el proyecto.<br><br>¿De qué ciudad nos escribes?",
+      a: "Estamos en <strong>Lima, Perú</strong>. Trabajamos online con clientes de otras ciudades, y las grabaciones o coberturas se coordinan según el proyecto.",
       c: [ASESOR, { t: "Ver servicios", q: "servicios" }]
     },
     {
       id: "horario",
       kw: ["horario", "atencion", "cuando atienden", "horarios", "disponible", "abierto", "atienden"],
-      a: "🕐 Atendemos de <strong>lunes a sábado</strong> y respondemos muy rápido por WhatsApp. Escríbenos cuando quieras y te contactamos enseguida.",
+      a: "Atendemos de <strong>lunes a sábado</strong>. Puedes dejarnos tu mensaje por WhatsApp a cualquier hora.",
       c: [ASESOR]
     },
     {
       id: "tiempos",
       kw: ["tiempo", "cuanto demora", "cuanto tarda", "entrega", "plazo", "demora", "cuando entregan", "rapido"],
-      a: "⏱️ Depende del servicio: las <strong>webs</strong> tienen entrega ágil (una landing en pocos días, un sitio corporativo en 2–4 semanas según alcance), y en <strong>redes</strong> trabajamos con un calendario mensual de contenido. Te damos un cronograma claro desde el inicio.",
-      c: [{ t: "Precios", q: "precios" }, ASESOR]
+      a: "Depende del alcance, así que prefiero no darte un plazo sin ver tu caso. Después del diagnóstico te damos un cronograma.",
+      c: [DIAGNOSTICO, ASESOR]
     },
     {
       id: "pago",
       kw: ["pago", "pagos", "formas de pago", "factura", "facturacion", "boleta", "yape", "plin", "transferencia", "medios de pago"],
-      a: "💳 Manejamos distintas <strong>formas de pago</strong> y emitimos comprobante. Los planes de redes son mensuales, el desarrollo web es pago único y la cobertura por jornada. Un asesor te detalla las condiciones según tu caso 👇",
+      a: "Emitimos comprobante. Redes y Redes + Ads se pagan cada mes, la web es pago único y la cobertura es por jornada. Una persona del equipo te confirma los medios de pago.",
       c: [ASESOR]
     },
     {
       id: "porque",
-      kw: ["por que", "porque elegir", "ventaja", "diferencia", "mejor", "garantia", "confianza", "resultados"],
-      a: "💡 Porque no solo publicamos: <strong>pensamos en resultados</strong>. Unimos estrategia, contenido que detiene el scroll y desarrollo web, con atención cercana de nuestro equipo. Tu marca crece con intención, no por inercia. ✨",
-      c: [{ t: "Ver proyectos", q: "portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
+      kw: ["por que", "porque elegir", "ventaja", "diferencia", "mejor", "garantia", "garantizan", "garantizan ventas", "confianza", "resultados"],
+      a: "El contenido es una parte. Lo conectamos con anuncios, web, WhatsApp y seguimiento para que cada pieza lleve a la siguiente.<br><br>No garantizamos ventas: también dependen de tu oferta, tu precio y tu atención. Sí te mostramos qué se hizo, qué pasó y qué vamos a mejorar.",
+      c: [{ t: "Ver casos", q: "__link:/portafolio" }, DIAGNOSTICO]
     },
     {
       id: "contratar",
-      kw: ["contratar", "quiero empezar", "empezar", "comenzar", "contrato", "adquirir", "comprar", "si quiero", "me interesa", "quiero el plan", "como contrato"],
-      a: "¡Genial! 🙌 Me encanta. Para dejar todo listo y armar tu propuesta, te paso con un asesor por WhatsApp ahora mismo 👇",
-      c: [waChip("💬 Empezar por WhatsApp", "Hola, quiero empezar con VISUAL Group. Me interesa:")]
+      kw: ["contratar", "quiero empezar", "empezar", "comenzar", "contrato", "adquirir", "comprar", "si quiero", "me interesa", "como contrato"],
+      a: "El primer paso es el <strong>diagnóstico gratuito</strong>: vemos tu caso y te decimos por qué etapa conviene empezar.",
+      c: [DIAGNOSTICO, waChip("Empezar por WhatsApp", DIAG_MSG)]
     },
     {
       id: "asesor",
-      kw: ["asesor", "asesora", "humano", "persona", "hablar con alguien", "agente", "whatsapp", "representante", "ejecutivo", "atencion personal"],
-      a: "¡Claro! 💬 Te conecto con un asesor de VISUAL Group por WhatsApp para una atención personalizada 👇",
+      kw: ["asesor", "asesora", "humano", "persona", "hablar con alguien", "whatsapp", "representante", "ejecutivo", "atencion personal"],
+      a: "Claro, te paso con una persona del equipo por WhatsApp.",
       c: [ASESOR]
     },
     {
       id: "gracias",
       kw: ["gracias", "muchas gracias", "ok gracias", "genial gracias", "perfecto gracias"],
-      a: "¡Un gusto! 🙌 Aquí estaré para lo que necesites. Y si quieres avanzar, con un clic te paso con un asesor por WhatsApp. ✨",
-      c: [ASESOR, { t: "Ver servicios", q: "servicios" }]
+      a: "De nada. Si quieres avanzar, agenda tu diagnóstico gratuito o escríbenos por WhatsApp.",
+      c: [DIAGNOSTICO, ASESOR]
     }
   ];
 
   var FALLBACK = {
-    a: "¡Buena pregunta! 🤔 No tengo ese detalle exacto aquí, pero un asesor te puede ayudar al instante por WhatsApp. También puedo contarte sobre nuestros servicios, precios o proyectos.",
-    c: [ASESOR, { t: "Servicios", q: "servicios" }, { t: "Precios", q: "precios" }]
+    a: "No tengo esa respuesta programada. Una persona del equipo te puede ayudar por WhatsApp.",
+    c: [ASESOR, { t: "Cómo funciona", q: "embudo" }, { t: "Precios", q: "precios" }]
   };
 
   /* ── motor de coincidencia por palabras clave ── */
@@ -319,7 +551,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
     if (!body) return;
     var el = document.createElement("div");
     el.className = "wa-msg" + (who === "user" ? " wa-msg--user" : "");
-    el.innerHTML = html + '<span class="wa-time">' + (who === "user" ? "Tú" : "Asesor VISUAL · ahora") + "</span>";
+    el.innerHTML = html + '<span class="wa-time">' + (who === "user" ? "Tú" : "Asesor VISUAL") + "</span>";
     body.appendChild(el);
     scrollDown();
   }
@@ -351,7 +583,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
         btn.addEventListener("click", function () { goWhatsApp(chip.wa); });
       } else if (chip.q && chip.q.indexOf("__link:") === 0) {
         var href = chip.q.slice(7);
-        btn.addEventListener("click", function () { window.location.href = href; });
+        btn.addEventListener("click", function () { closePanel(); window.location.href = href; });
       } else {
         btn.addEventListener("click", function () { handleUser(chip.t, chip.q); });
       }
@@ -362,7 +594,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
   function goWhatsApp(msg) {
     var url = waLink(msg);
     if (cta) cta.setAttribute("href", url);
-    addMsg("Te abro WhatsApp para continuar por ahí 💬✅", "bot");
+    addMsg("Abriendo WhatsApp para continuar por ahí.", "bot");
+    medir("click_whatsapp", { ubicacion: "chat" });
     window.open(url, "_blank", "noopener");
   }
 
@@ -409,7 +642,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
       '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>';
     var hint = document.createElement("p");
     hint.className = "wa-hint";
-    hint.textContent = "Respuestas al instante · o te paso con un asesor";
+    hint.textContent = "Respuestas programadas. También te paso con una persona.";
     foot.appendChild(bar);
     foot.appendChild(hint);
 
@@ -430,9 +663,9 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
 
   /* chips iniciales (bajo el saludo que ya está en el HTML) */
   renderChips([
-    { t: "Ver servicios", q: "servicios" },
-    { t: "Precios y planes", q: "precios" },
-    { t: "Ver proyectos", q: "portafolio" },
+    { t: "Cómo funciona", q: "embudo" },
+    { t: "Precios", q: "precios" },
+    DIAGNOSTICO,
     ASESOR
   ]);
 
@@ -475,60 +708,83 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
   }
 
   setTimeout(showTeaser, 6000);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel && panel.classList.contains("open")) { closePanel(); if (launcher) launcher.focus(); } });
 })();
 
-/* ─── CONTACT FORM (WhatsApp + FormSubmit) ─── */
+/* ─── FORMULARIO DE DIAGNÓSTICO ───
+   Los datos van a la hoja de contactos (LEADS_ENDPOINT). Solo se dice que
+   llegaron si el servidor lo confirma; en cualquier otro caso se pide
+   continuar por WhatsApp. */
 (function () {
-  var contactForm = document.getElementById("contact-form");
-  var formStatus  = document.getElementById("form-status");
-  if (!contactForm) return;
+  var form   = document.getElementById("contact-form");
+  var estado = document.getElementById("form-status");
+  if (!form) return;
+  var boton = form.querySelector(".form-submit");
 
-  contactForm.addEventListener("submit", function (e) {
+  function avisar(titulo, url) {
+    estado.innerHTML = "";
+    var p = document.createElement("p"); p.textContent = titulo;
+    var a = document.createElement("a");
+    a.className = "btn-primary btn-wa"; a.href = url; a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("data-ubicacion", "formulario"); a.textContent = "Continuar en WhatsApp";
+    estado.appendChild(p); estado.appendChild(a);
+  }
+
+  form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (boton.disabled) return;
+    var d = new FormData(form);
+    var v = function (k) { return (d.get(k) || "").toString().trim(); };
 
-    var data = new FormData(contactForm);
-    var nombre   = (data.get("nombre") || "").toString().trim();
-    var servicio = (data.get("servicio") || "").toString().trim();
-    var mensaje  = (data.get("mensaje") || "").toString().trim();
+    var wa = "Hola, soy " + v("nombre") + " y quiero mi DIAGNÓSTICO gratuito. Mi negocio es: " + v("negocio") +
+      " (" + v("rubro") + "). Quiero mejorar: " + v("servicio") + ".";
+    if (v("mensaje")) wa += " " + v("mensaje");
+    var url = waLink(wa);
 
-    var waMsg = "Hola, soy " + (nombre || "un visitante") + " y me comunico desde visualgroup.net.";
-    if (servicio) waMsg += " Me interesa: " + servicio + ".";
-    if (mensaje)  waMsg += " " + mensaje;
+    /* La hoja recibe nombre, correo, telefono, servicio, mensaje y origen */
+    var envio = new FormData();
+    envio.append("nombre", v("nombre"));
+    envio.append("correo", v("correo"));
+    envio.append("telefono", v("telefono").replace(/^\+/, ""));
+    envio.append("servicio", v("servicio"));
+    envio.append("mensaje", "Negocio: " + v("negocio") + "\nRubro: " + v("rubro") +
+      (v("mensaje") ? "\nMensaje: " + v("mensaje") : "") +
+      "\nAcepta tratamiento de datos: " + (v("acepta_datos") || "No") +
+      "\nAcepta novedades: " + (v("acepta_novedades") || "No"));
+    envio.append("origen", location.origin + location.pathname);
 
-    window.open(waLink(waMsg), "_blank", "noopener");
+    window.open(url, "_blank", "noopener");
+    avisar("Continúa en WhatsApp para confirmar tu solicitud.", url);
+    boton.disabled = true;
+    medir("enviar_diagnostico", { rubro: v("rubro"), mejora: v("servicio") });
 
-    function showOk() {
-      if (formStatus) {
-        formStatus.className = "form-status success";
-        formStatus.textContent = "¡Mensaje enviado! Te contactaremos pronto.";
-      }
-      contactForm.reset();
+    var listo = false;
+    function seguir(confirmado) {
+      if (listo) return;
+      listo = true; boton.disabled = false;
+      if (navigator.onLine === false) return; /* sin conexión: los datos quedan escritos */
+      try {
+        sessionStorage.setItem("vg_wa", url);
+        sessionStorage.setItem("vg_ok", confirmado ? "1" : "0");
+      } catch (err) {}
+      location.href = "/gracias";
     }
-    function showFallback() {
-      if (formStatus) {
-        formStatus.className = "form-status error";
-        formStatus.textContent = "Abrimos WhatsApp con tu mensaje. Si prefieres, escríbenos a administracion@visualgroup.net";
-      }
-    }
-
-    if (LEADS_ENDPOINT) {
-      /* Guarda el lead en Google Sheets y envía el correo vía Apps Script */
-      try { data.append("origen", window.location.href); } catch (e) {}
-      fetch(LEADS_ENDPOINT, { method: "POST", body: data, mode: "no-cors" })
-        .then(showOk)
-        .catch(showFallback);
-    } else {
-      /* Respaldo: envío por correo con FormSubmit */
-      fetch(contactForm.action, {
-        method: "POST",
-        body: data,
-        headers: { "Accept": "application/json" }
-      })
-      .then(function (res) {
-        if (res.ok) { showOk(); } else { throw new Error("server"); }
-      })
-      .catch(showFallback);
-    }
+    fetch(LEADS_ENDPOINT, { method: "POST", body: envio, keepalive: true })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { seguir(!!(r && r.ok === true)); })
+      .catch(function () { seguir(false); });
+    setTimeout(function () { seguir(false); }, 7000);
   });
+})();
+
+/* ─── /gracias ─── */
+(function () {
+  var a = document.getElementById("gracias-wa");
+  if (!a) return;
+  try {
+    var url = sessionStorage.getItem("vg_wa");
+    if (url && url.indexOf("https://wa.me/" + WA_NUMBER + "?") === 0) a.href = url;
+    if (sessionStorage.getItem("vg_ok") === "1")
+      document.getElementById("gracias-texto").textContent = "Ya tenemos tus datos. Falta un paso: envíanos el mensaje por WhatsApp y coordinamos el día y la hora de tu diagnóstico.";
+  } catch (e) {}
 })();

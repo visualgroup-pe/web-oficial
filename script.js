@@ -174,6 +174,7 @@ var cerrarPaneles = function () {};
     if (!abierto) return;
     abierto.setAttribute("aria-expanded", "false");
     panelDe(abierto).classList.remove("abierto");
+    panelDe(abierto).inert = true; /* sin foco desde el instante en que se cierra */
     navbar.classList.remove("menu-abierto");
     abierto = null;
   }
@@ -188,6 +189,7 @@ var cerrarPaneles = function () {};
       panel.style.setProperty("--mega-x", Math.max(16, Math.min(x, window.innerWidth - 376)) + "px");
     }
     b.setAttribute("aria-expanded", "true");
+    panel.inert = false;
     panel.classList.add("abierto");
     panel.scrollTop = 0;
     navbar.classList.add("menu-abierto");
@@ -231,6 +233,7 @@ var cerrarPaneles = function () {};
 
   function poner(abrir) {
     menu.classList.toggle("open", abrir);
+    menu.inert = !abrir;
     boton.classList.toggle("open", abrir);
     boton.setAttribute("aria-expanded", abrir ? "true" : "false");
     boton.setAttribute("aria-label", abrir ? "Cerrar menú" : "Abrir menú");

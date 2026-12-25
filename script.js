@@ -440,13 +440,13 @@ document.addEventListener("click", function (e) {
     {
       id: "precios",
       kw: ["precio", "precios", "cuanto cuesta", "cuanto sale", "costo", "costos", "tarifa", "tarifas", "plan", "planes", "paquete", "paquetes", "cotizacion", "presupuesto", "vale", "cuanto", "nivel", "niveles", "arranque", "motor", "escala"],
-      a: "Precios en soles, más IGV (entre paréntesis, el total con IGV):<br><br><strong>VISUAL Ventas Arranque:</strong> desde S/ 1,990 (S/ 2,348.20). Motor y Escala se cotizan después del diagnóstico.<br><strong>Redes:</strong> S/ 900 (S/ 1,062), S/ 1,200 (S/ 1,416) o S/ 1,600 (S/ 1,888) al mes.<br><strong>Redes + Ads:</strong> desde S/ 3,000 (S/ 3,540) al mes.<br><strong>Landing:</strong> S/ 1,990 (S/ 2,348.20). <strong>Sitio corporativo:</strong> desde S/ 3,490 (S/ 4,118.20). <strong>Tienda online:</strong> desde S/ 6,490 (S/ 7,658.20).<br><strong>Cobertura de eventos:</strong> desde S/ 200 (S/ 236) por jornada.<br><br>La inversión en anuncios se paga aparte.",
+      a: "Precios en soles, con IGV incluido:<br><br><strong>VISUAL Ventas Arranque:</strong> desde S/ 2,400. Motor y Escala se cotizan después del diagnóstico.<br><strong>Redes:</strong> S/ 1,100, S/ 1,500 o S/ 1,900 al mes.<br><strong>Redes + Ads:</strong> desde S/ 3,600 al mes.<br><strong>Landing:</strong> S/ 2,400. <strong>Sitio corporativo:</strong> desde S/ 4,200. <strong>Tienda online:</strong> desde S/ 7,800.<br><strong>Cobertura de eventos:</strong> desde S/ 250 por jornada.<br><br>La inversión en anuncios se paga aparte.",
       c: [{ t: "Ver qué incluye", q: "__link:/servicios#planes" }, DIAGNOSTICO, waChip("Cotizar por WhatsApp", "Hola, quisiera una cotización de VISUAL Group. Mi negocio es: ")]
     },
     {
       id: "redes",
       kw: ["redes", "red social", "redes sociales", "contenido", "community", "instagram", "tiktok", "social media", "publicaciones", "posts", "historias", "stories", "manejo de redes"],
-      a: "Las redes son la etapa de <strong>interacción</strong>: ahí te conocen y empiezan a confiar. <strong>Redes</strong> va desde S/ 900 al mes más IGV (S/ 1,062 en total) y <strong>Redes + Ads</strong> desde S/ 3,000 al mes más IGV (S/ 3,540 en total). La inversión en anuncios se paga aparte.",
+      a: "Las redes son la etapa de <strong>interacción</strong>: ahí te conocen y empiezan a confiar. <strong>Redes</strong> va desde S/ 1,100 al mes y <strong>Redes + Ads</strong> desde S/ 3,600 al mes, con IGV incluido. La inversión en anuncios se paga aparte.",
       c: [{ t: "Ver qué incluye", q: "__link:/servicios#planes" }, { t: "Reels y video", q: "reels" }, DIAGNOSTICO]
     },
     {
@@ -458,7 +458,7 @@ document.addEventListener("click", function (e) {
     {
       id: "ads",
       kw: ["ads", "publicidad", "campana", "campanas", "pauta", "meta ads", "google ads", "facebook ads", "anuncios", "anuncio", "remarketing"],
-      a: "Los anuncios abren el embudo: hacen que te descubra la persona correcta. Trabajamos con <strong>Meta Ads y Google Ads</strong>. <strong>Redes + Ads</strong> va desde S/ 3,000 al mes más IGV (S/ 3,540 en total). La inversión en anuncios es un monto aparte que definimos contigo antes de empezar.",
+      a: "Los anuncios abren el embudo: hacen que te descubra la persona correcta. Trabajamos con <strong>Meta Ads y Google Ads</strong>. <strong>Redes + Ads</strong> va desde S/ 3,600 al mes, con IGV incluido. La inversión en anuncios es un monto aparte que definimos contigo antes de empezar.",
       c: [{ t: "Ver qué incluye", q: "__link:/servicios#planes" }, DIAGNOSTICO, waChip("Consultar por Ads", "Hola, me interesa Redes + Ads de VISUAL Group. Mi negocio es: ")]
     },
     {
@@ -476,13 +476,13 @@ document.addEventListener("click", function (e) {
     {
       id: "web",
       kw: ["web", "pagina", "pagina web", "sitio", "sitio web", "landing", "tienda", "tienda online", "ecommerce", "e commerce", "desarrollo web", "pagina de ventas"],
-      a: "La web es la etapa donde la visita se convierte en consulta:<br><br><strong>Landing:</strong> S/ 1,990 (S/ 2,348.20 con IGV).<br><strong>Sitio corporativo:</strong> desde S/ 3,490 (S/ 4,118.20 con IGV).<br><strong>Tienda online:</strong> desde S/ 6,490 (S/ 7,658.20 con IGV).<br><br>Son de pago único.",
+      a: "La web es la etapa donde la visita se convierte en consulta:<br><br><strong>Landing:</strong> S/ 2,400.<br><strong>Sitio corporativo:</strong> desde S/ 4,200.<br><strong>Tienda online:</strong> desde S/ 7,800.<br><br>Son de pago único e incluyen IGV.",
       c: [{ t: "Ver páginas web", q: "__link:/web" }, waChip("Quiero mi web", "Hola, quiero cotizar una página web o tienda online con VISUAL Group. Mi negocio es: ")]
     },
     {
       id: "cobertura",
       kw: ["cobertura", "foto", "fotos", "fotografia", "evento", "eventos", "sesion", "grabacion evento", "audiovisual", "filmacion"],
-      a: "Hacemos <strong>cobertura de eventos</strong> por jornada:<br><br><strong>Básica</strong> (1 a 2 h): S/ 200 a 400 (S/ 236 a 472 con IGV).<br><strong>Intermedia</strong> (3 a 5 h): S/ 600 a 1,000 (S/ 708 a 1,180 con IGV).<br><strong>Completa</strong> (6 a 8 h): S/ 1,200 a 1,600 (S/ 1,416 a 1,888 con IGV).",
+      a: "Hacemos <strong>cobertura de eventos</strong> por jornada:<br><br><strong>Básica</strong> (1 a 2 h): S/ 250 a 500.<br><strong>Intermedia</strong> (3 a 5 h): S/ 750 a 1,200.<br><strong>Completa</strong> (6 a 8 h): S/ 1,500 a 1,900. Los precios incluyen IGV.",
       c: [waChip("Reservar cobertura", "Hola, quiero reservar una cobertura audiovisual. La fecha y el evento son: "), { t: "Ver qué incluye", q: "__link:/servicios#planes" }]
     },
     {
@@ -536,7 +536,7 @@ document.addEventListener("click", function (e) {
     {
       id: "pago",
       kw: ["igv", "impuesto", "impuestos", "pago", "pagos", "formas de pago", "factura", "facturacion", "boleta", "yape", "plin", "transferencia", "medios de pago"],
-      a: "Emitimos comprobante. Los precios publicados son más IGV. Redes y Redes + Ads se pagan cada mes, la web es pago único y la cobertura es por jornada. Una persona del equipo te confirma los medios de pago.",
+      a: "Emitimos comprobante y los precios publicados ya incluyen IGV. Redes y Redes + Ads se pagan cada mes, la web es pago único y la cobertura es por jornada. Una persona del equipo te confirma los medios de pago.",
       c: [ASESOR]
     },
     {

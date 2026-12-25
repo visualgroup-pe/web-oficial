@@ -25,7 +25,7 @@ var MEDICION = {
 
 var REDUCIR = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Eventos: click_whatsapp, enviar_diagnostico, ver_etapa_embudo, click_nivel.
+/* Eventos: click_cta (botones de diagnóstico), click_whatsapp, enviar_diagnostico, ver_etapa_embudo, click_nivel.
    Nunca pasar aquí nombre, teléfono, correo ni texto escrito por el visitante. */
 function medir(evento, datos) {
   if (window.gtag) window.gtag("event", evento, datos || {});
@@ -88,10 +88,29 @@ function medir(evento, datos) {
   if (abrir) { abrir.hidden = false; abrir.addEventListener("click", preguntar); }
 })();
 
+/* Desde qué parte de la página se hizo clic: header, menu, hero, cierre, planes, embudo… */
+function ubicacion(el) {
+  if (el.getAttribute("data-ubicacion")) return el.getAttribute("data-ubicacion");
+  if (el.closest(".mega, .m-menu")) return "menu";
+  if (el.closest(".navbar")) return "header";
+  if (el.closest(".wl-sticky")) return "barra_fija";
+  if (el.closest(".hero, .page-hero, .wl-hero")) return "hero";
+  if (el.closest(".funnel")) return "cierre";
+  var s = el.closest("section[id]");
+  return s ? s.id : "pagina";
+}
+
 document.addEventListener("click", function (e) {
   if (!e.target.closest) return;
   var w = e.target.closest('a[href*="wa.me/"]');
-  if (w && w.id !== "wa-launcher") medir("click_whatsapp", { ubicacion: w.getAttribute("data-ubicacion") || "pagina" });
+  if (w && w.id !== "wa-launcher") medir("click_whatsapp", { ubicacion: ubicacion(w) });
+  var c = e.target.closest('a[href$="/contacto#diagnostico"]');
+  if (c) {
+    var plan = c.closest(".pkg-card") && c.closest(".pkg-card").querySelector(".pkg-tier, h3");
+    var datos = { ubicacion: ubicacion(c), boton: (c.querySelector("strong") || c).textContent.trim().replace(/\s+/g, " ").slice(0, 60) };
+    if (plan) datos.plan = plan.textContent.trim();
+    medir("click_cta", datos);
+  }
   var n = e.target.closest("[data-nivel]");
   if (n) medir("click_nivel", { nivel: n.getAttribute("data-nivel") });
 });
@@ -155,6 +174,7 @@ var cerrarPaneles = function () {};
     if (!abierto) return;
     abierto.setAttribute("aria-expanded", "false");
     panelDe(abierto).classList.remove("abierto");
+    panelDe(abierto).inert = true; /* sin foco desde el instante en que se cierra */
     navbar.classList.remove("menu-abierto");
     abierto = null;
   }
@@ -169,6 +189,7 @@ var cerrarPaneles = function () {};
       panel.style.setProperty("--mega-x", Math.max(16, Math.min(x, window.innerWidth - 376)) + "px");
     }
     b.setAttribute("aria-expanded", "true");
+    panel.inert = false;
     panel.classList.add("abierto");
     panel.scrollTop = 0;
     navbar.classList.add("menu-abierto");
@@ -212,6 +233,7 @@ var cerrarPaneles = function () {};
 
   function poner(abrir) {
     menu.classList.toggle("open", abrir);
+    menu.inert = !abrir;
     boton.classList.toggle("open", abrir);
     boton.setAttribute("aria-expanded", abrir ? "true" : "false");
     boton.setAttribute("aria-label", abrir ? "Cerrar menú" : "Abrir menú");
@@ -457,7 +479,7 @@ document.addEventListener("click", function (e) {
     {
       id: "portafolio",
       kw: ["portafolio", "proyectos", "casos", "trabajos", "ejemplos", "clientes", "referencias", "casos de exito", "muestras", "han hecho"],
-      a: "Hemos trabajado con <strong>Confluencia de Liderazgo, Perú Crafted Experiences, Impacto Evangelístico, Online Impacto, Colegio Elim y Transportes Bracar</strong>, entre otras marcas. En cada caso indicamos qué etapas del embudo trabajamos.",
+      a: "Hemos trabajado con <strong>Confluencia de Liderazgo, Perú Crafted Experiences, Impacto Evangelístico, Online Impacto, Colegio Elim, Transportes Bracar y Quick &amp; Better</strong>, entre otras marcas. En cada caso indicamos qué etapas del embudo trabajamos.",
       c: [{ t: "Ver casos", q: "__link:/portafolio" }, { t: "Precios", q: "precios" }, ASESOR]
     },
     {
@@ -583,7 +605,10 @@ document.addEventListener("click", function (e) {
         btn.addEventListener("click", function () { goWhatsApp(chip.wa); });
       } else if (chip.q && chip.q.indexOf("__link:") === 0) {
         var href = chip.q.slice(7);
-        btn.addEventListener("click", function () { closePanel(); window.location.href = href; });
+        btn.addEventListener("click", function () {
+          if (href === "/contacto#diagnostico") medir("click_cta", { ubicacion: "chat", boton: chip.t });
+          closePanel(); window.location.href = href;
+        });
       } else {
         btn.addEventListener("click", function () { handleUser(chip.t, chip.q); });
       }

@@ -2866,3 +2866,5 @@ html:not(.js) .embudo-panel{ grid-area:auto; }
 .logo-word-big span{ color:#8fb0ff; }
 .logo-tag-big{ color:#cdd6e6; }
 .embudo-tab, .embudo-acc, .m-fila{ -webkit-tap-highlight-color:transparent; }
+.marcas .logo-chip--ancho{ padding:8px 12px; }
+.logo-chip--ancho img{ max-width:100%; }

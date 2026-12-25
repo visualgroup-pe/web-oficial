@@ -2870,3 +2870,11 @@ html:not(.js) .embudo-panel{ grid-area:auto; }
 .embudo-tab, .embudo-acc, .m-fila{ -webkit-tap-highlight-color:transparent; }
 .marcas .logo-chip--ancho{ padding:8px 12px; }
 .logo-chip--ancho img{ max-width:100%; }
+
+/* ─── IGV: total que paga el cliente ─── */
+.pkg-igv{ margin:8px 0 0; font-size:14px; line-height:1.45; color:var(--muted); }
+.pkg-igv b{ color:var(--ink); font-weight:600; white-space:nowrap; }
+.pkg-price + .pkg-igv{ margin-top:4px; }
+.nivel .pkg-price:has(+ .pkg-igv){ margin-bottom:0; }
+.nivel .pkg-igv{ margin:0 0 22px; }
+.wl-feat-price small{ display:block; margin-top:2px; font-size:14px; color:var(--muted); }
